@@ -1,0 +1,21 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!frontend/.env.example
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+frontend/dist-mobile/
+
+# Logs
+*.log
+
+# Local credentials and database backups
+login.json
+*.backup
+check-auth-password.cjs
+check-jwt.cjs

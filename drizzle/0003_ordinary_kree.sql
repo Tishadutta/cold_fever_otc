@@ -1,0 +1,2 @@
+ALTER TABLE "product_bundle_items" ADD CONSTRAINT "unique_bundle_component" UNIQUE("bundle_id","product_id");--> statement-breakpoint
+ALTER TABLE "product_bundle_items" ADD CONSTRAINT "bundle_quantity_positive" CHECK ("product_bundle_items"."quantity" > 0);

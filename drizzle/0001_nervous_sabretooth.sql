@@ -1,0 +1,2 @@
+CREATE TYPE "public"."product_category" AS ENUM('cold', 'fever', 'combo', 'general');--> statement-breakpoint
+ALTER TABLE "products" ADD COLUMN "category" "product_category" DEFAULT 'general' NOT NULL;

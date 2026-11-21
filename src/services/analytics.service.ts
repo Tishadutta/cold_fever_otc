@@ -1,4 +1,5 @@
 import { pool } from "../db";
+import type { QueryResult } from "pg";
 
 export interface AnalyticsFilters {
   dateFrom?: string;
@@ -94,43 +95,56 @@ export async function getAdminAnalytics(filters: AnalyticsFilters) {
   };
 }
 
-export async function getAnalyticsCsv(type: string, filters: AnalyticsFilters) {
+export async function getAnalyticsCsv(
+  type: string,
+  filters: AnalyticsFilters,
+): Promise<QueryResult> {
   const values = params(filters);
-  if (type === "revenue") return pool.query(
-    `SELECT to_char(o.created_at::date,'YYYY-MM-DD') AS date, COUNT(*)::int AS paid_orders,
+  if (type === "revenue")
+    return pool.query(
+      `SELECT to_char(o.created_at::date,'YYYY-MM-DD') AS date, COUNT(*)::int AS paid_orders,
      COALESCE(SUM(o.total_amount),0) AS revenue FROM orders o
-     WHERE o.payment_status='paid' AND ${orderScope("o")} GROUP BY o.created_at::date ORDER BY o.created_at::date`, values,
-  );
-  if (type === "products") return pool.query(
-    `SELECT p.id, p.name, p.category, COALESCE(SUM(oi.quantity) FILTER (WHERE o.payment_status='paid'),0)::int AS units_sold,
+     WHERE o.payment_status='paid' AND ${orderScope("o")} GROUP BY o.created_at::date ORDER BY o.created_at::date`,
+      values,
+    );
+  if (type === "products")
+    return pool.query(
+      `SELECT p.id, p.name, p.category, COALESCE(SUM(oi.quantity) FILTER (WHERE o.payment_status='paid'),0)::int AS units_sold,
      COALESCE(SUM(oi.subtotal) FILTER (WHERE o.payment_status='paid'),0) AS revenue
      FROM products p LEFT JOIN order_items oi ON oi.product_id=p.id
      LEFT JOIN orders o ON o.id=oi.order_id AND ($1::date IS NULL OR o.created_at >= $1::date)
        AND ($2::date IS NULL OR o.created_at < ($2::date + INTERVAL '1 day'))
      WHERE ($3::product_category IS NULL OR p.category=$3::product_category)
-     GROUP BY p.id ORDER BY units_sold DESC`, values,
-  );
-  if (type === "inventory") return pool.query(
-    `SELECT p.id, p.name, p.category, COALESCE(SUM(si.available_stock),0)::int AS available_stock,
+     GROUP BY p.id ORDER BY units_sold DESC`,
+      values,
+    );
+  if (type === "inventory")
+    return pool.query(
+      `SELECT p.id, p.name, p.category, COALESCE(SUM(si.available_stock),0)::int AS available_stock,
      COALESCE(SUM(si.reserved_stock),0)::int AS reserved_stock
      FROM products p LEFT JOIN store_inventory si ON si.product_id=p.id
      WHERE ($1::product_category IS NULL OR p.category=$1::product_category)
-     GROUP BY p.id ORDER BY p.name`, [filters.category || null],
-  );
-  if (type === "delivery") return pool.query(
-    `SELECT da.id AS assignment_id, da.order_id, u.name AS partner_name, da.status,
+     GROUP BY p.id ORDER BY p.name`,
+      [filters.category || null],
+    );
+  if (type === "delivery")
+    return pool.query(
+      `SELECT da.id AS assignment_id, da.order_id, u.name AS partner_name, da.status,
      da.assigned_at, da.accepted_at, da.picked_up_at, da.delivered_at, da.rejection_reason
      FROM delivery_assignments da JOIN orders o ON o.id=da.order_id
      JOIN users u ON u.id=da.delivery_partner_user_id WHERE ($1::date IS NULL OR da.assigned_at >= $1::date)
      AND ($2::date IS NULL OR da.assigned_at < ($2::date + INTERVAL '1 day'))
      AND ($3::product_category IS NULL OR EXISTS (SELECT 1 FROM order_items oi JOIN products p ON p.id=oi.product_id WHERE oi.order_id=o.id AND p.category=$3::product_category))
-     ORDER BY da.assigned_at DESC`, values,
-  );
-  if (type === "orders") return pool.query(
-    `SELECT o.id AS order_id, u.name AS customer_name, o.status, o.payment_status,
+     ORDER BY da.assigned_at DESC`,
+      values,
+    );
+  if (type === "orders")
+    return pool.query(
+      `SELECT o.id AS order_id, u.name AS customer_name, o.status, o.payment_status,
      o.total_amount, o.created_at FROM orders o LEFT JOIN users u ON u.id=o.customer_id
-     WHERE ${orderScope("o")} ORDER BY o.created_at DESC`, values,
-  );
+     WHERE ${orderScope("o")} ORDER BY o.created_at DESC`,
+      values,
+    );
   throw new Error("Invalid CSV export type");
 }
 

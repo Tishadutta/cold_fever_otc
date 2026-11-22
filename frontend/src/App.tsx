@@ -729,9 +729,22 @@ function AdminApp() {
   )
 }
 
+// export default function App() {
+//   if (window.location.pathname === '/analyst' || window.location.pathname.startsWith('/analyst/')) return <AnalystPortal />
+//   return window.location.pathname === '/shop' || window.location.pathname.startsWith('/shop/')
+//     ? <CustomerStorefront />
+//     : <AdminApp />
+// }
 export default function App() {
-  if (window.location.pathname === '/analyst' || window.location.pathname.startsWith('/analyst/')) return <AnalystPortal />
-  return window.location.pathname === '/shop' || window.location.pathname.startsWith('/shop/')
-    ? <CustomerStorefront />
-    : <AdminApp />
+  const path = window.location.pathname;
+
+  if (path === "/analyst" || path.startsWith("/analyst/")) {
+    return <AnalystPortal />;
+  }
+
+  if (path === "/admin" || path.startsWith("/admin/")) {
+    return <AdminApp />;
+  }
+
+  return <CustomerStorefront />;
 }

@@ -16,6 +16,27 @@ type Cart = Record<string, number>
 const money = (v: unknown) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(Number(v || 0))
 const savedCart = (): Cart => { try { return JSON.parse(localStorage.getItem('cfo_cart') || '{}') as Cart } catch { return {} } }
 const currentPath = () => window.location.pathname
+const CHECKOUT_REDIRECT_KEY = "cfo_post_login_redirect";
+
+function savePostLoginRedirect(path: string) {
+  // Only allow internal customer storefront destinations.
+  if (
+    path.startsWith("/shop/") &&
+    !path.startsWith("//") &&
+    !path.includes("\\")
+  ) {
+    sessionStorage.setItem(CHECKOUT_REDIRECT_KEY, path);
+  }
+}
+
+function getPostLoginRedirect() {
+  const destination = sessionStorage.getItem(CHECKOUT_REDIRECT_KEY);
+
+  sessionStorage.removeItem(CHECKOUT_REDIRECT_KEY);
+
+  // Only restore the checkout destination for this workflow.
+  return destination === "/shop/checkout" ? destination : "/shop/account";
+}
 const imageUrl = (value?: string | null) => value?.startsWith('/uploads/') ? `${API}${value}` : ''
 
 async function api(path: string, token = '', init: RequestInit = {}) {
@@ -88,6 +109,14 @@ export default function CustomerStorefront({ customerOnlyApp = false }: { custom
 
   const go = useCallback((to: string) => { historyReplace(to); setPath(to); setError(''); setNotice('') }, [])
   useEffect(() => { const onPop = () => setPath(currentPath()); window.addEventListener('popstate', onPop); return () => window.removeEventListener('popstate', onPop) }, [])
+  useEffect(() => {
+    if (path !== "/shop/checkout" || token) return;
+
+    savePostLoginRedirect("/shop/checkout");
+
+    go("/shop/account");
+  }, [path, token, go]);
+
   useEffect(() => { localStorage.setItem('cfo_cart', JSON.stringify(cart)) }, [cart])
   useEffect(() => { api('/products').then(r => setProducts(Array.isArray(r.data) ? r.data : [])).catch(e => setError(e.message)).finally(() => setProductsLoading(false)) }, [])
   useEffect(() => {
@@ -190,7 +219,13 @@ export default function CustomerStorefront({ customerOnlyApp = false }: { custom
       } else {
         const r = await api('/auth/login', '', { method: 'POST', body: JSON.stringify(payload) })
         if (r.data.user.role !== 'customer') throw new Error('This is not a customer account. Use the staff dashboard for staff access.')
-        sessionStorage.setItem('cfo_customer_token', r.data.token); setToken(r.data.token); go('/shop/account')
+        sessionStorage.setItem("cfo_customer_token", r.data.token);
+
+        setToken(r.data.token);
+
+        const destination = getPostLoginRedirect();
+
+        go(destination);
       }
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to authenticate') } finally { setBusy(false) }
   }
@@ -649,9 +684,14 @@ export default function CustomerStorefront({ customerOnlyApp = false }: { custom
                   </p>
                   <button
                     className="solid-button"
-                    onClick={() =>
-                      go(user ? "/shop/checkout" : "/shop/account")
-                    }
+                    onClick={() => {
+                      if (user) {
+                        go("/shop/checkout");
+                      } else {
+                        savePostLoginRedirect("/shop/checkout");
+                        go("/shop/account");
+                      }
+                    }}
                   >
                     Continue to checkout <span>→</span>
                   </button>

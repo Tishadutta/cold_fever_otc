@@ -151,7 +151,7 @@ export async function reviewProduct(actorId: string, id: string, action: "approv
     if (["approve", "publish"].includes(action) && p.submitted_by === actorId) throw new Error("Reviewers cannot approve or publish their own submission");
     const updated = await client.query(`UPDATE products SET approval_status=$1,is_active=$2,rejection_reason=$3,reviewed_by=$4,reviewed_at=NOW(),updated_at=NOW() WHERE id=$5::uuid RETURNING *`, [next.to, next.active, ["reject", "corrections"].includes(action) ? note!.trim() : null, actorId, id]);
     await client.query("INSERT INTO product_status_history(product_id,actor_user_id,previous_status,new_status,note,snapshot) VALUES($1,$2,$3,$4,$5,$6::jsonb)", [id, actorId, p.approval_status, next.to, note?.trim() || action, JSON.stringify(updated.rows[0])]);
-    await client.query("INSERT INTO notifications(user_id,title,message,type,reference_id) VALUES($1,$2,$3,'product',$4)", [p.submitted_by, `Product ${action === "corrections" ? "needs changes" : action === "publish" ? "published" : action === "approve" ? "approved" : "rejected"}`, note?.trim() || `Product ${p.name} moved to ${next.to}.`, id]);
+    await client.query("INSERT INTO notifications(user_id,title,message,type,reference_id) VALUES($1,$2,$3,'system',$4)", [p.submitted_by, `Product ${action === "corrections" ? "needs changes" : action === "publish" ? "published" : action === "approve" ? "approved" : "rejected"}`, note?.trim() || `Product ${p.name} moved to ${next.to}.`, id]);
     await client.query("COMMIT");
     return updated.rows[0];
   } catch (error) { await client.query("ROLLBACK"); throw error; } finally { client.release(); }

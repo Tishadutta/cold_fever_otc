@@ -28,7 +28,7 @@
     line-height: 1;
     flex: 0 0 34px;
     margin-left: 4px;
-    
+
   }
 
   .mobile-menu-dropdown {
@@ -89,4 +89,15 @@
 
 .mobile-menu-dropdown {
   display: none;
+}
+@media (max-width: 680px) {
+  .mobile-menu-toggle {
+    display: grid;
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .mobile-menu-dropdown {
+    display: grid;
+  }
 }

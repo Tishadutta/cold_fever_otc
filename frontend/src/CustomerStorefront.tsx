@@ -79,6 +79,7 @@ type NativeCheckoutResult = { response?: unknown }
 
 export default function CustomerStorefront({ customerOnlyApp = false }: { customerOnlyApp?: boolean }) {
   const [path, setPath] = useState(currentPath)
+  const [menuOpen, setMenuOpen] = useState(false);
   const [products, setProducts] = useState<Product[]>([])
   const [productsLoading, setProductsLoading] = useState(true)
   const [product, setProduct] = useState<Product | null>(null)
@@ -107,7 +108,13 @@ export default function CustomerStorefront({ customerOnlyApp = false }: { custom
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
 
-  const go = useCallback((to: string) => { historyReplace(to); setPath(to); setError(''); setNotice('') }, [])
+  const go = useCallback((to: string) => {
+    historyReplace(to);
+    setPath(to);
+    setMenuOpen(false);
+    setError("");
+    setNotice("");
+  }, []);
   useEffect(() => { const onPop = () => setPath(currentPath()); window.addEventListener('popstate', onPop); return () => window.removeEventListener('popstate', onPop) }, [])
   useEffect(() => {
     if (path !== "/shop/checkout" || token) return;
@@ -451,6 +458,17 @@ export default function CustomerStorefront({ customerOnlyApp = false }: { custom
           )}
         </nav>
         <div className="store-head-actions">
+          {!customerOnlyApp && (
+            <button
+              type="button"
+              className="mobile-menu-toggle"
+              aria-label="Open navigation menu"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((value) => !value)}
+            >
+              ⋮
+            </button>
+          )}
           <button className="account-link" onClick={() => go("/shop/account")}>
             {user ? `Hi, ${user.name.split(" ")[0]}` : "Sign in"}
           </button>
@@ -458,6 +476,23 @@ export default function CustomerStorefront({ customerOnlyApp = false }: { custom
             Bag <span>{itemCount}</span>
           </button>
         </div>
+        {menuOpen && !customerOnlyApp && (
+          <div className="mobile-menu-dropdown">
+            <button
+              onClick={() => (user ? go("/shop/orders") : go("/shop/account"))}
+            >
+              <span>▤</span> Orders
+            </button>
+
+            <a href="/admin" onClick={() => setMenuOpen(false)}>
+              <span>⚙</span> Admin Portal
+            </a>
+
+            <a href="/analyst" onClick={() => setMenuOpen(false)}>
+              <span>▥</span> Analyst Portal
+            </a>
+          </div>
+        )}
       </header>
       <main className="store-main">
         {(error || notice) && (

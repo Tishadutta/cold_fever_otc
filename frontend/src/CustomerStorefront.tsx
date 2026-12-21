@@ -109,12 +109,12 @@ export default function CustomerStorefront({ customerOnlyApp = false }: { custom
   const [notice, setNotice] = useState('')
 
   const go = useCallback((to: string) => {
-    historyReplace(to);
-    setPath(to);
-    setMenuOpen(false);
-    setError("");
-    setNotice("");
-  }, []);
+    historyReplace(to)
+    setPath(to)
+    setMenuOpen(false)
+    setError("")
+    setNotice("")
+  }, [])
   useEffect(() => { const onPop = () => setPath(currentPath()); window.addEventListener('popstate', onPop); return () => window.removeEventListener('popstate', onPop) }, [])
   useEffect(() => {
     if (path !== "/shop/checkout" || token) return;
@@ -458,7 +458,7 @@ export default function CustomerStorefront({ customerOnlyApp = false }: { custom
           )}
         </nav>
         <div className="store-head-actions">
-          {!customerOnlyApp && (
+          
             <button
               type="button"
               className="mobile-menu-toggle"
@@ -468,7 +468,7 @@ export default function CustomerStorefront({ customerOnlyApp = false }: { custom
             >
               ⋮
             </button>
-          )}
+          
           <button className="account-link" onClick={() => go("/shop/account")}>
             {user ? `Hi, ${user.name.split(" ")[0]}` : "Sign in"}
           </button>
@@ -476,7 +476,7 @@ export default function CustomerStorefront({ customerOnlyApp = false }: { custom
             Bag <span>{itemCount}</span>
           </button>
         </div>
-        {menuOpen && !customerOnlyApp && (
+        {menuOpen && (
           <div className="mobile-menu-dropdown">
             <button
               onClick={() => (user ? go("/shop/orders") : go("/shop/account"))}

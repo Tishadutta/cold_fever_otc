@@ -9,6 +9,8 @@
 
   .store-head-actions {
     gap: 10px;
+    display: flex;
+    align-items: center;
   }
 
   .mobile-menu-toggle {
@@ -24,6 +26,9 @@
     font-weight: 700;
     cursor: pointer;
     line-height: 1;
+    flex: 0 0 34px;
+    margin-left: 4px;
+    
   }
 
   .mobile-menu-dropdown {

@@ -265,14 +265,31 @@ export async function buildServer(
   await app.register(helmet);
 
   const allowedOrigins = process.env.FRONTEND_URL
-    ? process.env.FRONTEND_URL.split(",").map((value) => value.trim()).filter(Boolean).map((value) => new URL(value).origin)
-    : ["http://localhost:5173", "http://127.0.0.1:5173"];
+    ? process.env.FRONTEND_URL.split(",")
+        .map((value) => value.trim())
+        .filter(Boolean)
+        .map((value) => new URL(value).origin)
+    : [];
+
   await app.register(cors, {
-    origin: allowedOrigins,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    origin: (origin, callback) => {
+      if (!origin) {
+        callback(null, true);
+        return;
+      }
+
+      const isAllowed =
+        allowedOrigins.includes(origin) ||
+        /^https:\/\/[a-z0-9-]+\.cold-fever-otc\.pages\.dev$/i.test(origin) ||
+        origin === "https://cold-fever-otc.pages.dev" ||
+        origin === "http://localhost:5173" ||
+        origin === "http://127.0.0.1:5173";
+
+      callback(null, isAllowed);
+    },
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization", "Idempotency-Key"],
   });
-
   await app.register(rateLimit, {
     max: 100,
     timeWindow: "1 minute",

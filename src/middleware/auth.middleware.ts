@@ -1,8 +1,14 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import jwt, { type JwtPayload } from "jsonwebtoken";
+import jwt from "jsonwebtoken";
 import { pool } from "../db";
 
-export type UserRole = "customer" | "admin" | "pharmacist" | "delivery_partner" | "analyst";
+export type UserRole =
+  | "customer"
+  | "admin"
+  | "pharmacist"
+  | "delivery_partner"
+  | "analyst";
+
 export type AnalystPermission = "catalog" | "inventory" | "imports" | "reports";
 
 export interface AuthenticatedUser {
@@ -31,41 +37,38 @@ export async function authenticate(
   const authHeader = request.headers.authorization;
 
   if (!authHeader?.startsWith("Bearer ")) {
-    return reply.code(401).send({
+    reply.code(401).send({
       status: "error",
       message: "Authentication token is required",
     });
+    return;
   }
 
-  const token = authHeader.slice(7).trim();
-  const secret = process.env.JWT_SECRET;
+  const jwtSecret = process.env.JWT_SECRET;
 
-  if (!secret) {
+  if (!jwtSecret) {
     request.log.error("JWT_SECRET is not configured");
-
-    return reply.code(500).send({
+    reply.code(500).send({
       status: "error",
       message: "Authentication configuration error",
     });
+    return;
   }
 
   try {
-    const decoded = jwt.verify(token, secret, {
-      algorithms: ["HS256"],
-    }) as JwtPayload;
+    const decoded = jwt.verify(authHeader.slice(7), jwtSecret);
 
     if (
-      !decoded.sub ||
+      typeof decoded === "string" ||
       typeof decoded.sub !== "string" ||
       typeof decoded.role !== "string" ||
-      !allowedRoles.includes(decoded.role as UserRole) ||
-      typeof decoded.exp !== "number" ||
-      decoded.exp <= Math.floor(Date.now() / 1000)
+      !allowedRoles.includes(decoded.role as UserRole)
     ) {
-      return reply.code(401).send({
+      reply.code(401).send({
         status: "error",
         message: "Invalid authentication token",
       });
+      return;
     }
 
     request.user = {
@@ -73,36 +76,11 @@ export async function authenticate(
       role: decoded.role as UserRole,
     };
   } catch {
-    return reply.code(401).send({
+    reply.code(401).send({
       status: "error",
       message: "Invalid or expired authentication token",
     });
   }
-}
-
-/** Check analyst entitlements against the current DB record on every request. */
-export function authorizeAnalystPermission(permission: AnalystPermission) {
-  return async (request: FastifyRequest, reply: FastifyReply): Promise<void> => {
-    if (!request.user || request.user.role !== "analyst") {
-      return reply.code(403).send({ status: "error", message: "Analyst access required" });
-    }
-    try {
-      const result = await pool.query<{ is_active: boolean; role: string; analyst_permissions: Partial<Record<AnalystPermission, boolean>> }>(
-        "SELECT is_active, role, analyst_permissions FROM users WHERE id=$1::uuid",
-        [request.user.id],
-      );
-      const account = result.rows[0];
-      if (!account || !account.is_active || account.role !== "analyst") {
-        return reply.code(403).send({ status: "error", message: "Analyst account is inactive" });
-      }
-      if (account.analyst_permissions?.[permission] !== true) {
-        return reply.code(403).send({ status: "error", message: `Permission required: ${permission}` });
-      }
-    } catch (error) {
-      request.log.error({ err: error }, "Analyst permission lookup failed");
-      return reply.code(503).send({ status: "error", message: "Unable to verify analyst permissions" });
-    }
-  };
 }
 
 export function authorizeRoles(...roles: UserRole[]) {
@@ -111,16 +89,66 @@ export function authorizeRoles(...roles: UserRole[]) {
     reply: FastifyReply,
   ): Promise<void> => {
     if (!request.user) {
-      return reply.code(401).send({
+      reply.code(401).send({
         status: "error",
         message: "Authentication required",
       });
+      return;
     }
 
     if (!roles.includes(request.user.role)) {
-      return reply.code(403).send({
+      reply.code(403).send({
         status: "error",
         message: "You do not have permission to access this resource",
+      });
+    }
+  };
+}
+
+export function authorizeAnalystPermission(permission: AnalystPermission) {
+  return async (
+    request: FastifyRequest,
+    reply: FastifyReply,
+  ): Promise<void> => {
+    if (!request.user || request.user.role !== "analyst") {
+      reply.code(403).send({
+        status: "error",
+        message: "Analyst access required",
+      });
+      return;
+    }
+
+    try {
+      const result = await pool.query(
+        `SELECT analyst_permissions
+         FROM users
+         WHERE id = $1::uuid
+           AND role = 'analyst'
+           AND is_active = true`,
+        [request.user.id],
+      );
+
+      if (!result.rowCount) {
+        reply.code(403).send({
+          status: "error",
+          message: "Analyst account is inactive or unavailable",
+        });
+        return;
+      }
+
+      const permissions = result.rows[0].analyst_permissions;
+
+      if (permissions?.[permission] !== true) {
+        reply.code(403).send({
+          status: "error",
+          message: `Analyst permission denied: ${permission}`,
+        });
+      }
+    } catch (error) {
+      request.log.error(error, "Analyst permission check failed");
+      reply.code(500).send({
+        status: "error",
+        message: "Unable to verify analyst permissions",
       });
     }
   };

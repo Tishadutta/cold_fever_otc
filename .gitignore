@@ -19,3 +19,4 @@ login.json
 *.backup
 check-auth-password.cjs
 check-jwt.cjs
+.env

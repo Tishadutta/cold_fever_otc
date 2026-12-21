@@ -451,14 +451,6 @@ export default function CustomerStorefront({ customerOnlyApp = false }: { custom
             Orders
           </a>
           {!customerOnlyApp && (
-            <>
-              <a href="/admin">Staff portal</a>
-              <a href="/analyst">Analyst portal</a>
-            </>
-          )}
-        </nav>
-        <div className="store-head-actions">
-          
             <button
               type="button"
               className="mobile-menu-toggle"
@@ -468,7 +460,19 @@ export default function CustomerStorefront({ customerOnlyApp = false }: { custom
             >
               ⋮
             </button>
-          
+          )}
+        </nav>
+        <div className="store-head-actions">
+          <button
+            type="button"
+            className="mobile-menu-toggle"
+            aria-label="Open navigation menu"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((value) => !value)}
+          >
+            ⋮
+          </button>
+
           <button className="account-link" onClick={() => go("/shop/account")}>
             {user ? `Hi, ${user.name.split(" ")[0]}` : "Sign in"}
           </button>
@@ -476,7 +480,7 @@ export default function CustomerStorefront({ customerOnlyApp = false }: { custom
             Bag <span>{itemCount}</span>
           </button>
         </div>
-        {menuOpen && (
+        {menuOpen && !customerOnlyApp && (
           <div className="mobile-menu-dropdown">
             <button
               onClick={() => (user ? go("/shop/orders") : go("/shop/account"))}
@@ -1434,9 +1438,6 @@ export default function CustomerStorefront({ customerOnlyApp = false }: { custom
         <span>
           For product questions, consult a qualified healthcare professional.
         </span>
-        {!customerOnlyApp && (
-          <button onClick={() => go("/admin")}>Staff sign in</button>
-        )}
       </footer>
     </div>
   );

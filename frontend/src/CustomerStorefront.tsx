@@ -413,7 +413,7 @@ export default function CustomerStorefront({ customerOnlyApp = false }: { custom
     <div
       className={`storefront${customerOnlyApp ? " customer-native-storefront" : ""}`}
     >
-      <header className="store-header">
+      {/* <header className="store-header">
         <a
           className="store-brand"
           href="/shop"
@@ -514,7 +514,91 @@ export default function CustomerStorefront({ customerOnlyApp = false }: { custom
             </a>
           </div>
         )}
+      </header> */}
+
+      <header className="store-header">
+        <a
+          className="store-brand"
+          href="/shop"
+          onClick={(e) => {
+            e.preventDefault();
+            go("/shop");
+          }}
+        >
+          <span className="store-logo">
+            C<span>+</span>
+          </span>
+          <span>
+            <b>cold fever</b>
+            <small>EVERYDAY CARE, DELIVERED</small>
+          </span>
+        </a>
+
+        <nav aria-label="Customer navigation">
+          <a
+            href="/shop"
+            onClick={(e) => {
+              e.preventDefault();
+              go("/shop");
+            }}
+          >
+            Shop
+          </a>
+          <a
+            href="/shop/orders"
+            onClick={(e) => {
+              e.preventDefault();
+              user ? go("/shop/orders") : go("/shop/account");
+            }}
+          >
+            Orders
+          </a>
+        </nav>
+
+        <div className="store-head-actions">
+          <button className="account-link" onClick={() => go("/shop/account")}>
+            {user ? `Hi, ${user.name.split(" ")[0]}` : "Sign in"}
+          </button>
+
+          <button className="cart-link" onClick={() => go("/shop/cart")}>
+            Bag <span>{itemCount}</span>
+          </button>
+
+          {!customerOnlyApp && (
+            <button
+              type="button"
+              className="mobile-menu-toggle"
+              aria-label="Open navigation menu"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((value) => !value)}
+            >
+              ⋮
+            </button>
+          )}
+        </div>
+
+        {menuOpen && !customerOnlyApp && (
+          <div className="mobile-menu-dropdown">
+            <button
+              onClick={() => {
+                setMenuOpen(false);
+                user ? go("/shop/orders") : go("/shop/account");
+              }}
+            >
+              <span>▤</span> Orders
+            </button>
+
+            <a href="/admin" onClick={() => setMenuOpen(false)}>
+              <span>⚙</span> Admin Portal
+            </a>
+
+            <a href="/analyst" onClick={() => setMenuOpen(false)}>
+              <span>▥</span> Analyst Portal
+            </a>
+          </div>
+        )}
       </header>
+
       <main className="store-main">
         {(error || notice) && (
           <div

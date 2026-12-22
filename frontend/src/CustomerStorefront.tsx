@@ -570,10 +570,7 @@ export default function CustomerStorefront({ customerOnlyApp = false }: { custom
               className="mobile-menu-toggle"
               aria-label="Open navigation menu"
               aria-expanded={menuOpen}
-              onClick={() => {
-                alert("Three-dot button clicked!");
-                setMenuOpen((value) => !value);
-              }}
+              onClick={() => setMenuOpen((value) => !value)}
             >
               ⋮
             </button>

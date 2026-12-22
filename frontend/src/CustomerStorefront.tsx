@@ -548,7 +548,7 @@ export default function CustomerStorefront({ customerOnlyApp = false }: { custom
             href="/shop/orders"
             onClick={(e) => {
               e.preventDefault();
-              user ? go("/shop/orders") : go("/shop/account");
+              go("/shop/orders");
             }}
           >
             Orders
@@ -580,9 +580,10 @@ export default function CustomerStorefront({ customerOnlyApp = false }: { custom
         {menuOpen && !customerOnlyApp && (
           <div className="mobile-menu-dropdown">
             <button
+              type="button"
               onClick={() => {
                 setMenuOpen(false);
-                user ? go("/shop/orders") : go("/shop/account");
+                go("/shop/orders");
               }}
             >
               <span>▤</span> Orders

@@ -469,6 +469,23 @@ export default function CustomerStorefront({ customerOnlyApp = false }: { custom
             aria-label="Open navigation menu"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((value) => !value)}
+            style={{
+              display: "grid",
+              visibility: "visible",
+              opacity: 1,
+              placeItems: "center",
+              width: "38px",
+              height: "38px",
+              minWidth: "38px",
+              background: "#edf5ef",
+              color: "#08766b",
+              border: "1px solid #cfe3d7",
+              borderRadius: "8px",
+              fontSize: "28px",
+              fontWeight: 700,
+              cursor: "pointer",
+              flexShrink: 0,
+            }}
           >
             ⋮
           </button>

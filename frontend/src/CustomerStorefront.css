@@ -83,9 +83,9 @@
 .coverage-result,.availability-review,.tracking-card{display:grid;gap:8px;padding:14px 16px;border:1px solid #dce8df;background:#f5faf6;border-radius:5px;color:#42685e;font-size:12px;line-height:1.55}.coverage-result.unavailable{border-color:#ecd1cb;background:#fff8f6;color:#895248}.coverage-result.available{border-color:#cfe5d9}.availability-review{background:#fff}.availability-review p{margin:0;padding:6px 0;border-bottom:1px solid #edf0eb}.tracking-card{margin-top:22px}.tracking-card h2{margin:0;font:700 15px Manrope}.tracking-card a,.summary-card a{color:#21695d;font-weight:700}.checkout-fields>.outline-button{justify-self:start}.customer-native-storefront .store-header{padding-top:env(safe-area-inset-top)}
 
 .manual-location{display:grid;gap:12px;border:1px solid #e3ebe4;padding:13px 15px;background:#fff;border-radius:4px;font-size:12px;color:#55756c}.manual-location summary{font-weight:700;cursor:pointer}.coordinate-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.coordinate-fields label{display:grid;gap:6px}.coordinate-fields input{height:42px;border:1px solid #d8e1da;border-radius:3px;padding:8px}.coordinate-confirm{display:flex!important;grid-template-columns:auto 1fr;align-items:start;gap:9px;color:#526e64;font-size:12px}.coordinate-confirm input{width:17px;height:17px;accent-color:#087e72;margin-top:1px}.coverage-result{margin:0}
-.mobile-menu-toggle {
+/* .mobile-menu-toggle {
   display: none;
-}
+} */
 
 
 @media (max-width: 680px) {

@@ -129,11 +129,32 @@ export default function AnalystPortal() {
       setDraft({ ...blankProduct, ...Object.fromEntries(FIELDS.map(f => [f.key, String(response.data[f.key] ?? '')])) }); setEditId(response.data.id); go('catalog'); setNotice('Draft saved. Submit it for review when product information is complete.')
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to save product') } finally { setBusy(false) }
   }
-  async function editProduct(product: Product) {
-    setBusy(true)
-    try { const r = await request(`/analyst/products/${product.id}`, token); setDraft({ ...blankProduct, ...Object.fromEntries(FIELDS.map(f => [f.key, String(r.data.product[f.key] ?? '')])) }); setEditId(product.id); setImageData(''); go('add') }
-    catch (e) { setError(e instanceof Error ? e.message : 'Unable to load product') } finally { setBusy(false) }
+    async function editProduct(product: Product) {
+  setBusy(true)
+  try {
+    const r = await request(`/analyst/products/${product.id}`, token)
+
+    const productDraft = Object.fromEntries(
+      FIELDS.map(f => [
+        f.key,
+        String(r.data.product[f.key] ?? '')
+      ])
+    )
+
+    if (productDraft.expiry_date) {
+      productDraft.expiry_date = productDraft.expiry_date.slice(0, 10)
+    }
+
+    setDraft({ ...blankProduct, ...productDraft })
+    setEditId(product.id)
+    setImageData('')
+    go('add')
+  } catch (e) {
+    setError(e instanceof Error ? e.message : 'Unable to load product')
+  } finally {
+    setBusy(false)
   }
+}
   async function submitForReview(id: string) { setBusy(true); setError(''); try { await request(`/analyst/products/${id}/submit`, token, { method: 'POST' }); setProducts(current => current.map(p => p.id === id ? { ...p, approval_status: 'pending_approval' } : p)); setNotice('Product submitted for approval.') } catch (e) { setError(e instanceof Error ? e.message : 'Unable to submit product') } finally { setBusy(false) } }
   async function chooseImage(file?: File) {
     if (!file) return

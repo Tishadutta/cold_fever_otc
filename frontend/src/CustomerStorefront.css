@@ -191,3 +191,256 @@
     width: 205px;
   }
 }
+/* =====================================
+   COLD FEVER OTC - PREMIUM DARK THEME
+===================================== */
+
+.storefront {
+  --ink: #e8f1ed;
+  --muted: #9aada5;
+  --teal: #55c5a5;
+  --mint: #203a31;
+  --cream: #101a17;
+  --line: #30443b;
+  background: #101a17;
+  color: #e8f1ed;
+}
+
+.store-header {
+  background: #14211c;
+  border-bottom: 1px solid #30443b;
+}
+
+.store-brand,
+.store-brand b,
+.account-link,
+.cart-link {
+  color: #edf5f0;
+}
+
+.store-brand small,
+.store-header nav a {
+  color: #9aada5;
+}
+
+.store-header nav a:hover,
+.account-link:hover {
+  color: #55c5a5;
+}
+
+.store-main {
+  background: #101a17;
+}
+
+.store-hero {
+  background: linear-gradient(125deg, #1d382e, #142720);
+  border: 1px solid #304b3d;
+}
+
+.store-hero h1,
+.section-intro h2,
+.content-panel h1 {
+  color: #edf5f0;
+}
+
+.store-hero p,
+.catalog-count {
+  color: #a6b9ae;
+}
+
+.store-kicker {
+  color: #69d4ae;
+}
+
+.hero-circle {
+  background: #294a3b;
+}
+
+.hero-circle span {
+  color: #78d7b4;
+}
+
+.hero-caption {
+  color: #a6c9b5;
+}
+
+.shop-card,
+.summary-card,
+.auth-card,
+.order-card,
+.product-detail {
+  background: #192821;
+  border-color: #30443b;
+  color: #e8f1ed;
+}
+
+.shop-card:hover {
+  box-shadow: 0 12px 30px #00000040;
+}
+
+.shop-card-copy,
+.cart-product,
+.order-card b {
+  color: #e8f1ed;
+}
+
+.shop-card-copy p,
+.product-brand,
+.field-note {
+  color: #9aada5;
+}
+
+.product-art,
+.detail-art,
+.mini-art {
+  background: #22372d;
+}
+
+.product-name,
+.card-buy strong,
+.summary-card h2,
+.cart-product strong {
+  color: #edf5f0;
+}
+
+.search-box,
+.category-select select,
+.checkout-fields select,
+.checkout-fields textarea,
+.auth-card input,
+.coordinate-fields input {
+  background: #1b2b24;
+  border-color: #3a5044;
+  color: #edf5f0;
+}
+
+.search-box input {
+  background: transparent;
+  color: #edf5f0;
+}
+
+.search-box input::placeholder {
+  color: #82968b;
+}
+
+.solid-button,
+.hero-button {
+  background: #159477;
+  color: #fff;
+}
+
+.solid-button:hover,
+.hero-button:hover {
+  background: #20aa89;
+}
+
+.card-buy button,
+.outline-button {
+  background: #24483a;
+  border-color: #416b55;
+  color: #8ce0bc;
+}
+
+.summary-card p,
+.summary-card > div:not(.summary-total),
+.review-line {
+  color: #a3b4aa;
+}
+
+.summary-total {
+  border-color: #3a5044;
+  color: #edf5f0;
+}
+
+.empty-state {
+  background: #192821;
+  border-color: #3a5044;
+  color: #edf5f0;
+}
+
+.empty-state h2,
+.empty-state h3 {
+  color: #edf5f0;
+}
+
+.store-footer {
+  background: #14211c;
+  border-color: #30443b;
+  color: #9aada5;
+}
+
+.store-footer > span:first-child {
+  color: #dcebe3;
+}
+
+.mobile-menu-dropdown {
+  background: #1b2b24;
+  border-color: #3a5044;
+}
+
+.mobile-menu-dropdown button,
+.mobile-menu-dropdown a {
+  color: #e8f1ed;
+}
+
+.mobile-menu-dropdown button:hover,
+.mobile-menu-dropdown a:hover {
+  background: #294638;
+  color: #8ce0bc;
+}
+
+.store-alert.success {
+  background: #1d3a2c;
+  color: #9ce2b9;
+}
+
+.store-alert.error {
+  background: #402522;
+  color: #ffb7a9;
+}
+
+.status-pill {
+  background: #24483a;
+  color: #9ce2b9;
+}
+
+.product-overlay {
+  background: #000000b8;
+}
+
+.close-detail {
+  color: #9ce2b9;
+}
+
+.auth-tabs {
+  border-color: #30443b;
+}
+
+.auth-tabs button {
+  color: #9aada5;
+}
+
+.auth-tabs button.selected {
+  color: #69d4ae;
+  border-color: #69d4ae;
+}
+
+.tracking-card,
+.coverage-result,
+.availability-review,
+.manual-location {
+  background: #192821;
+  border-color: #304b3d;
+  color: #b5d6c3;
+}
+
+.tracking-card a,
+.summary-card a {
+  color: #69d4ae;
+}
+
+.storefront input,
+.storefront textarea,
+.storefront select {
+  color-scheme: dark;
+}

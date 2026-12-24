@@ -24,18 +24,20 @@ type PartnerDetails = Row & { assignments?: Row[] }
 type AnalyticsData = { summary: Row; revenueTrend: Row[]; orderTrend: Row[]; productPerformance: Row[]; inventory: Row[]; customerTrend: Row[]; delivery: Row & { statuses?: Row[] } }
 const emptyProduct: ProductDraft = { name: '', description: '', price: '', stock: '0', category: 'general' }
 
+
 async function request(path: string, token: string, options: RequestInit = {}) {
   const response = await fetch(`${API}${path}`, {
     ...options,
     headers: {
-      'Content-Type': 'application/json',
+      ...(options.body ? { "Content-Type": "application/json" } : {}),
       Authorization: `Bearer ${token}`,
       ...options.headers,
     },
-  })
-  const body = await response.json().catch(() => ({}))
-  if (!response.ok) throw new Error(body.message || `Request failed (${response.status})`)
-  return body
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok)
+    throw new Error(body.message || `Request failed (${response.status})`);
+  return body;
 }
 
 function money(value: unknown) {

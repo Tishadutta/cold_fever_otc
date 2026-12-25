@@ -249,7 +249,47 @@ export default function CustomerStorefront({ customerOnlyApp = false }: { custom
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not check this address') }
     finally { setBusy(false) }
   }
+async function checkTypedAddress() {
+  if (address.trim().length < 10) {
+    setError('Please enter a complete delivery address.');
+    return;
+  }
 
+  setBusy(true);
+  setError('');
+  setCoverage(null);
+  setAvailability(null);
+  setCoordinatesConfirmed(false);
+  setDeliveryCoordinates(null);
+
+  try {
+    const response = await api('/delivery/serviceability/address', '', {
+      method: 'POST',
+      body: JSON.stringify({ address: address.trim() }),
+    });
+
+    const result = response.data as DeliveryCoverage & {
+      latitude: number;
+      longitude: number;
+    };
+
+    setCoverage(result);
+    setDeliveryCoordinates({
+      latitude: result.latitude,
+      longitude: result.longitude,
+    });
+    setLatitudeDraft(String(result.latitude));
+    setLongitudeDraft(String(result.longitude));
+
+    if (result.serviceable && result.nearestStore) {
+      setStoreId(result.nearestStore.id);
+    }
+  } catch (e) {
+    setError(e instanceof Error ? e.message : 'Could not identify this delivery address.');
+  } finally {
+    setBusy(false);
+  }
+}
   function checkEnteredAddressCoordinates() {
     const latitude = Number(latitudeDraft)
     const longitude = Number(longitudeDraft)
@@ -682,6 +722,14 @@ export default function CustomerStorefront({ customerOnlyApp = false }: { custom
                     ))}
                   </select>
                 </label>
+<button
+  type="button"
+  className="outline-button"
+  disabled={busy}
+  onClick={checkTypedAddress}
+>
+  {busy ? "Checking..." : "Check delivery address"}
+</button>
               </div>
               {productsLoading ? (
                 <div className="loading-state" role="status">
@@ -874,6 +922,7 @@ export default function CustomerStorefront({ customerOnlyApp = false }: { custom
                         setAddress(e.target.value);
                         setCoverage(null);
                         setAvailability(null);
+                        setDeliveryCoordinates(null);
                         setCoordinatesConfirmed(false);
                       }}
                       placeholder="House / flat, street, area, city, PIN code"

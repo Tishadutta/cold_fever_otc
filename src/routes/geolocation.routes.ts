@@ -6,9 +6,70 @@ import {
   updateDarkStoreLocation,
   findNearestDarkStore,
 } from "../services/geolocation.service";
-import { getAddressServiceability } from "../services/deliveryAvailability.service";
+import {
+  getAddressServiceability,
+  identifyAddressLocation,
+} from "../services/deliveryAvailability.service";
 
 export async function geolocationRoutes(app: FastifyInstance) {
+  app.post(
+    "/delivery/serviceability/address",
+    {
+      schema: {
+        body: {
+          type: "object",
+          additionalProperties: false,
+          required: ["address"],
+          properties: {
+            address: {
+              type: "string",
+              minLength: 10,
+              maxLength: 500,
+            },
+          },
+        },
+      },
+    },
+    async (request, reply) => {
+      const { address } = request.body as { address: string };
+
+      try {
+        const location = await identifyAddressLocation(address);
+
+        if (!location) {
+          return reply.code(422).send({
+            status: "error",
+            message: "We could not identify this address. Please enter a more complete delivery address.",
+          });
+        }
+
+        const data = await getAddressServiceability(
+          location.latitude,
+          location.longitude,
+          {
+            city: location.city,
+            state: location.state,
+            country: location.country,
+          },
+        );
+
+        return reply.send({
+           status: "success",
+           data: {
+            ...data,
+            latitude: location.latitude,
+            longitude: location.longitude,
+        },
+      });
+      } catch (error) {
+        request.log.error(error);
+        return reply.code(503).send({
+          status: "error",
+          message: "Address serviceability is temporarily unavailable",
+        });
+      }
+    },
+  );
   app.get(
     "/delivery/serviceability",
     {

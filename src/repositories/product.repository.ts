@@ -1,12 +1,21 @@
 import { db } from "../db";
-import { products } from "../db/schema";
+import {
+  products
+} from "../db/schema";
 import { and, eq } from "drizzle-orm";
-
 /**
  * Fetch all active products from the database.
  */
 export async function getActiveProducts() {
-  return db.select().from(products).where(and(eq(products.isActive, true), eq(products.approvalStatus, "published")));
+  return db
+    .select()
+    .from(products)
+    .where(
+      and(
+        eq(products.isActive, true),
+        eq(products.approvalStatus, "published"),
+      ),
+    );
 }
 
 /**
@@ -16,7 +25,13 @@ export async function getActiveProductById(id: string) {
   const result = await db
     .select()
     .from(products)
-    .where(and(eq(products.id, id), eq(products.isActive, true), eq(products.approvalStatus, "published")));
+    .where(
+      and(
+        eq(products.id, id),
+        eq(products.isActive, true),
+        eq(products.approvalStatus, "published"),
+      ),
+    );
 
   return result[0] ?? null;
 }
@@ -56,12 +71,7 @@ export async function updateProduct(
   const result = await db
     .update(products)
     .set(data)
-    .where(
-      and(
-        eq(products.id, id),
-        eq(products.isActive, true),
-      ),
-    )
+    .where(and(eq(products.id, id), eq(products.isActive, true)))
     .returning();
 
   return result[0] ?? null;

@@ -722,14 +722,6 @@ async function checkTypedAddress() {
                     ))}
                   </select>
                 </label>
-<button
-  type="button"
-  className="outline-button"
-  disabled={busy}
-  onClick={checkTypedAddress}
->
-  {busy ? "Checking..." : "Check delivery address"}
-</button>
               </div>
               {productsLoading ? (
                 <div className="loading-state" role="status">
@@ -928,6 +920,14 @@ async function checkTypedAddress() {
                       placeholder="House / flat, street, area, city, PIN code"
                     />
                   </label>
+                  <button
+                    type="button"
+                    className="outline-button"
+                    disabled={busy || !address.trim()}
+                    onClick={checkTypedAddress}
+                  >
+                    {busy ? "Checking..." : "Check delivery address"}
+                  </button>
                   <p className="field-note">
                     Coverage is checked by straight-line distance. Use your
                     current location only when it matches this delivery address;

@@ -8,6 +8,7 @@ import {
   saveProductImage, readProductImage, analystReports, listImportRuns, adminAnalystActivity, listMySubmissions,
 } from "../services/analyst.service";
 import { pool } from "../db";
+import { addStoreInventory } from "../services/inventory.service";
 
 const uuid = "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$";
 const analyst = [authenticate, authorizeRoles("analyst")];
@@ -87,6 +88,33 @@ export async function analystRoutes(app: FastifyInstance) {
     try { return reply.send({ status: "success", data: await listInventory(request.params.storeId) }); }
     catch (error) { app.log.error(error); return reply.code(500).send({ status: "error", message: "Unable to load store inventory" }); }
   });
+    app.post<{ Params: { storeId: string; productId: string } }>(
+      "/analyst/stores/:storeId/inventory/:productId",
+      {
+        preHandler: inventoryPermission,
+        schema: {
+          params: {
+            type: "object",
+            required: ["storeId", "productId"],
+            properties: {
+              storeId: { type: "string", pattern: uuid },
+              productId: { type: "string", pattern: uuid },
+            },
+          },
+        },
+      },
+      async (request, reply) => {
+        try {
+          const data = await addStoreInventory({
+            storeId: request.params.storeId,
+            productId: request.params.productId,
+          });
+          return reply.code(201).send({ status: "success", data });
+        } catch (error) {
+          return replyError(reply, error, "Unable to create inventory");
+        }
+      },
+    );
   app.patch<{ Params: { storeId: string; productId: string }; Body: { quantityChange: number; note?: string } }>("/analyst/stores/:storeId/inventory/:productId", { preHandler: inventoryPermission, schema: { params: { type: "object", required: ["storeId", "productId"], properties: { storeId: { type: "string", pattern: uuid }, productId: { type: "string", pattern: uuid } } }, body: { type: "object", additionalProperties: false, required: ["quantityChange"], properties: { quantityChange: { type: "integer", minimum: -100000, maximum: 100000, not: { const: 0 } }, note: { type: "string", maxLength: 500 } } } } }, async (request, reply) => {
     try { return reply.send({ status: "success", data: await adjustAnalystInventory(request.user!.id, request.params.storeId, request.params.productId, request.body.quantityChange, request.body.note) }); }
     catch (error) { return replyError(reply, error, "Unable to adjust inventory"); }
